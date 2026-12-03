@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INSIGHT – Découvre ton potentiel intérieur</title>
+<meta name="description" content="INSIGHT : une expérience interactive de 5 minutes pour explorer ta conscience de soi à travers cinq dimensions. Anonyme, sans compte, sans données personnelles.">
+<!-- Polices : Space Grotesk (titres) + Inter (texte). Repli system-ui si hors ligne. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================================
+   INSIGHT — feuille de style unique
+   Palette : 5 couleurs d'identité (une par dimension) sur fond bleu nuit/violet
+   ========================================================================== */
+:root{
+  --fond-1:#0B1026;
+  --fond-2:#2A1458;
+  --texte:rgba(255,255,255,.93);
+  --texte-2:rgba(255,255,255,.74);
+  --texte-3:rgba(255,255,255,.56);
+  --verre:rgba(255,255,255,.06);
+  --verre-fort:rgba(255,255,255,.10);
+  --bord:rgba(255,255,255,.14);
+  --rayon:22px;
+  --ease:cubic-bezier(.22,.61,.36,1);
+  --transition:380ms var(--ease);
+  --police-texte:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --police-titres:'Space Grotesk','Inter',system-ui,sans-serif;
+  /* Couleurs des cinq dimensions (identité unique, réutilisée partout) */
+  --cognitive:#38BDF8;
+  --emotionnelle:#F472B6;
+  --comportementale:#FBBF24;
+  --motivationnelle:#34D399;
+  --sociale:#A78BFA;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{overflow-x:clip;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{
+  margin:0;min-height:100dvh;color:var(--texte);
+  font-family:var(--police-texte);font-size:15.5px;line-height:1.6;
+  background:linear-gradient(158deg,var(--fond-1) 0%,#14103A 52%,var(--fond-2) 100%) fixed;
+  -webkit-font-smoothing:antialiased;
+}
+/* Lueurs d'ambiance : dégradés radiaux doux (aucun filtre coûteux), très lents */
+.lueurs{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.lueur{position:absolute;border-radius:50%;opacity:.75}
+.lueur-1{width:72vmax;height:72vmax;left:-18vmax;top:-22vmax;
+  background:radial-gradient(closest-side,rgba(56,189,248,.16),transparent 70%);
+  animation:dérive1 46s var(--ease) infinite alternate}
+.lueur-2{width:66vmax;height:66vmax;right:-20vmax;top:12vmax;
+  background:radial-gradient(closest-side,rgba(167,139,250,.17),transparent 70%);
+  animation:dérive2 58s var(--ease) infinite alternate}
+.lueur-3{width:56vmax;height:56vmax;left:8vmax;bottom:-24vmax;
+  background:radial-gradient(closest-side,rgba(244,114,182,.11),transparent 70%);
+  animation:dérive1 52s var(--ease) infinite alternate-reverse}
+@keyframes dérive1{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(6vmax,4vmax,0) scale(1.12)}}
+@keyframes dérive2{from{transform:translate3d(0,0,0) scale(1.05)}to{transform:translate3d(-7vmax,3vmax,0) scale(.94)}}
+
+/* ---------- Accessibilité ---------- */
+:focus-visible{outline:2px solid #EDEAFF;outline-offset:3px;border-radius:10px}
+.titre-section:focus{outline:none}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ---------- En-tête : progression + menu ---------- */
+.haut{position:sticky;top:0;z-index:40;background:rgba(11,16,38,.62);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  border-bottom:1px solid rgba(255,255,255,.08)}
+.haut-int{max-width:780px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:6px 12px}
+.logo{font-family:var(--police-titres);font-weight:700;font-size:13.5px;letter-spacing:.18em;
+  color:#fff;text-decoration:none;flex:none;padding:8px 6px;border-radius:10px}
+.logo .logo-point{color:var(--sociale)}
+.etapes{display:flex;flex:1;justify-content:space-between;list-style:none;margin:0;padding:0;min-width:0}
+.etapes li{display:flex}
+.etapes-bouton{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;
+  color:var(--texte-2);font:inherit;padding:5px 5px;min-height:44px;min-width:44px;border-radius:12px;cursor:pointer}
+.etapes-pastille{width:21px;height:21px;border-radius:50%;border:1.5px solid rgba(255,255,255,.34);
+  display:grid;place-items:center;font-size:10px;font-weight:600;line-height:1;font-family:var(--police-titres)}
+.etapes-libelle{font-size:10px;letter-spacing:.02em;white-space:nowrap}
+.etapes-bouton:disabled{opacity:.42;cursor:default}
+.etapes-bouton[aria-current="step"]{color:#fff}
+.etapes-bouton[aria-current="step"] .etapes-pastille{background:rgba(167,139,250,.28);border-color:#fff}
+.etapes-bouton--faite .etapes-pastille{background:rgba(52,211,153,.16);border-color:rgba(52,211,153,.65);color:#34D399}
+@media (max-width:460px){.etapes-libelle{display:none}}
+@media (max-width:430px){
+  .logo{font-size:11px;letter-spacing:.12em;padding:8px 2px}
+  .bouton-menu{padding:8px 10px;font-size:12.5px;gap:5px}
+  .etapes-bouton{min-width:0;padding:5px 4px}
+  .etapes-pastille{width:19px;height:19px}
+  .haut-int{gap:5px;padding:6px 8px}
+}
+.bouton-menu{display:inline-flex;align-items:center;gap:7px;flex:none;min-height:44px;padding:8px 12px;
+  background:var(--verre);border:1px solid var(--bord);border-radius:14px;color:var(--texte);
+  font:inherit;font-size:13px;font-weight:500;cursor:pointer;transition:var(--transition)}
+.bouton-menu:hover{background:var(--verre-fort)}
+
+/* ---------- Structure de page ---------- */
+.conteneur{width:min(680px,100%);margin:0 auto;padding:26px 18px 40px}
+.section{display:none}
+.section--active{display:block;animation:entrée .42s var(--ease) both}
+@keyframes entrée{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.titre-section{font-family:var(--police-titres);font-weight:700;font-size:clamp(1.45rem,5.4vw,1.9rem);
+  line-height:1.22;margin:0 0 8px;letter-spacing:.01em}
+.sous-titre-section{color:var(--texte-2);font-size:14.5px;margin:0 0 22px}
+.bandeau{display:flex;align-items:center;gap:10px;background:var(--verre);border:1px solid var(--bord);
+  border-radius:16px;padding:12px 16px;font-size:13.5px;color:var(--texte-2);margin:0 0 20px}
+.bandeau--contexte{border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.08);color:rgba(255,255,255,.88)}
+
+/* ---------- Boutons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:13px 26px;
+  border-radius:999px;border:1px solid transparent;font:inherit;font-weight:600;font-size:15px;cursor:pointer;
+  text-decoration:none;transition:var(--transition);touch-action:manipulation}
+.btn:active{transform:scale(.98)}
+.btn--primaire{color:#0B1026;background:linear-gradient(135deg,#E9D5FF,#A78BFA 55%,#38BDF8);
+  box-shadow:0 8px 30px -8px rgba(167,139,250,.55)}
+.btn--primaire:hover{box-shadow:0 10px 38px -6px rgba(56,189,248,.55);transform:translateY(-1px)}
+.btn--secondaire{color:var(--texte);background:var(--verre);border-color:var(--bord)}
+.btn--secondaire:hover{background:var(--verre-fort)}
+.btn--discret{background:none;border:1px solid transparent;color:var(--texte-2);min-height:44px;padding:10px 16px}
+.btn--discret:hover{color:#fff}
+.btn:disabled{opacity:.42;cursor:not-allowed;box-shadow:none;transform:none}
+.zone-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:28px}
+
+/* ---------- Cartes glassmorphism ---------- */
+.carte{background:var(--verre);border:1px solid var(--bord);border-radius:var(--rayon);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:var(--transition)}
+.carte:hover{background:var(--verre-fort)}
+
+/* ---------- Accueil ---------- */
+.accueil{text-align:center;padding-top:8vh}
+@media (min-width:720px){.accueil{padding-top:12vh}}
+.accueil-scène{position:relative;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;min-height:190px}
+.orbite{--t:min(280px,78vw);position:absolute;left:50%;top:50%;width:var(--t);height:var(--t);
+  animation:orbiter 30s linear infinite}
+@keyframes orbiter{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+.orbite-point{position:absolute;left:calc(50% - 6px);top:calc(50% - 6px);width:12px;height:12px;border-radius:50%;
+  transform:rotate(var(--a)) translateY(calc(var(--t)/2 - 14px))}
+.accueil-titre{position:relative;font-family:var(--police-titres);font-weight:700;
+  font-size:clamp(3rem,14vw,4.6rem);letter-spacing:.16em;margin:0;color:#fff;
+  text-shadow:0 0 26px rgba(167,139,250,.6),0 0 70px rgba(56,189,248,.32)}
+.accueil-sous-titre{font-family:var(--police-titres);font-weight:500;font-size:clamp(1.05rem,4.4vw,1.3rem);
+  color:#D8CFFF;margin:14px 0 18px}
+.accueil-texte{max-width:560px;margin:0 auto 6px;color:var(--texte-2);font-size:15.5px}
+.accueil-bouton{margin-top:26px}
+.accueil-confiance{margin:16px auto 0;max-width:420px;font-size:12.5px;color:var(--texte-3)}
+.accueil-aperçu{display:flex;justify-content:center;gap:10px;margin-top:34px;flex-wrap:wrap}
+.accueil-aperçu span{width:9px;height:9px;border-radius:50%;opacity:.9}
+
+/* ---------- Section Dimensions ---------- */
+.compteur{display:flex;align-items:center;gap:12px;margin:0 0 18px;font-size:13.5px;color:var(--texte-2)}
+.compteur-barre{flex:1;height:6px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
+.compteur-barre i{display:block;height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,var(--cognitive),var(--sociale));transition:width .5s var(--ease)}
+.grille-dimensions{display:grid;gap:14px}
+@media (min-width:760px){.grille-dimensions{grid-template-columns:1fr 1fr;align-items:start}}
+.carte-dimension{overflow:hidden;border-color:color-mix(in srgb,var(--c) 22%,rgba(255,255,255,.14))}
+.carte-dimension:hover,.carte-dimension:focus-within{
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 45%,transparent),0 14px 46px -18px var(--c)}
+.carte-dimension--notee{border-color:color-mix(in srgb,var(--c) 55%,transparent)}
+.carte-titre{margin:0}
+.carte-declencheur{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:14px 16px;
+  background:none;border:0;color:var(--texte);font:inherit;text-align:left;cursor:pointer;border-radius:var(--rayon)}
+.carte-icone{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+  color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);
+  border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.carte-icone svg{width:20px;height:20px}
+.carte-nom{flex:1;min-width:0;font-weight:600;font-size:14.5px;line-height:1.3}
+.carte-état{flex:none;font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--texte-3);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:4px 9px}
+.carte-dimension--notee .carte-état{color:#0B1026;background:var(--c);border-color:var(--c)}
+.carte-chevron{flex:none;width:18px;height:18px;color:var(--texte-3);transition:transform .4s var(--ease)}
+.carte--ouverte .carte-chevron{transform:rotate(180deg)}
+.carte-contenu{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--ease)}
+.carte--ouverte .carte-contenu{grid-template-rows:1fr}
+.carte-contenu-int{overflow:hidden;min-height:0}
+.carte-corps{padding:2px 18px 20px}
+.carte-explication{color:var(--texte-2);font-size:14px;margin:0 0 14px}
+.carte-question{margin:0 0 16px;padding:13px 16px;border-left:3px solid var(--c);border-radius:0 14px 14px 0;
+  background:color-mix(in srgb,var(--c) 9%,transparent);font-size:14.5px;color:var(--texte)}
+.bloc-curseur{padding:4px 2px 0}
+.curseur-valeur{display:flex;justify-content:center;margin-bottom:4px}
+.curseur-valeur span{font-family:var(--police-titres);font-weight:600;font-size:15px;color:var(--c);
+  background:color-mix(in srgb,var(--c) 13%,transparent);border-radius:999px;padding:5px 14px}
+.curseur{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:transparent;cursor:pointer}
+.curseur::-webkit-slider-runnable-track{height:6px;border-radius:999px;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--c) 20%,rgba(255,255,255,.12)),color-mix(in srgb,var(--c) 70%,transparent))}
+.curseur::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-12px;border-radius:50%;
+  background:#fff;border:4px solid var(--c);box-shadow:0 0 16px color-mix(in srgb,var(--c) 65%,transparent)}
+.curseur::-moz-range-track{height:6px;border-radius:999px;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--c) 20%,rgba(255,255,255,.12)),color-mix(in srgb,var(--c) 70%,transparent))}
+.curseur::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:4px solid var(--c);
+  box-shadow:0 0 16px color-mix(in srgb,var(--c) 65%,transparent)}
+.curseur-extrêmes{display:flex;justify-content:space-between;font-size:12px;color:var(--texte-3);margin-top:2px}
+.astuce-curseur{text-align:center;font-size:11.5px;color:var(--texte-3);margin:6px 0 0}
+/* ---------- Laboratoire ---------- */
+.entête-scène{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
+.pastille-scène{display:inline-flex;align-items:center;gap:8px;font-family:var(--police-titres);font-weight:600;
+  font-size:12.5px;color:#fff;background:var(--verre-fort);border:1px solid var(--bord);border-radius:999px;padding:7px 14px}
+.points-scène{display:flex;gap:7px}
+.points-scène i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.22)}
+.points-scène i.faite{background:var(--motivationnelle)}
+.points-scène i.active{background:#fff}
+.scène{margin-bottom:20px}
+.scène-titre{font-family:var(--police-titres);font-size:clamp(1.2rem,4.6vw,1.5rem);font-weight:600;margin:18px 0 6px}
+.scène-texte{color:var(--texte-2);font-size:15px;margin:0 0 18px}
+.options{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.option{width:100%;text-align:left;display:flex;gap:12px;align-items:flex-start;min-height:52px;padding:14px 16px;
+  background:var(--verre);border:1px solid var(--bord);border-radius:18px;color:var(--texte);font:inherit;
+  font-size:14.5px;line-height:1.5;cursor:pointer;transition:var(--transition);touch-action:manipulation}
+.option:hover:not(:disabled),.option:focus-visible{background:var(--verre-fort);
+  border-color:color-mix(in srgb,var(--c) 55%,transparent);box-shadow:0 6px 28px -12px var(--c)}
+.option-lettre{flex:none;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;
+  font-family:var(--police-titres);font-weight:700;font-size:12.5px;color:var(--c);
+  background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}
+.option:disabled{cursor:default;opacity:.55}
+.option--choisie{opacity:1;border-color:color-mix(in srgb,var(--c) 70%,transparent);
+  background:color-mix(in srgb,var(--c) 10%,rgba(255,255,255,.06))}
+.option--choisie .option-lettre{background:var(--c);color:#0B1026}
+.option-réponse{display:block;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--c);margin-top:5px}
+
+/* Carte « Réflexion personnalisée » */
+.réflexion{margin-top:18px;border-top:3px solid var(--c);border-radius:var(--rayon);padding:18px 18px 14px;
+  animation:apparition .5s var(--ease) both}
+@keyframes apparition{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.réflexion-entête{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 12px}
+.réflexion-titre{font-family:var(--police-titres);font-weight:600;font-size:15px;margin:0}
+.pastille-dimension{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:600;color:var(--c);
+  border:1px solid color-mix(in srgb,var(--c) 50%,transparent);border-radius:999px;padding:4px 11px;
+  background:color-mix(in srgb,var(--c) 12%,transparent)}
+.pastille-dimension::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.réflexion-bloc{margin:0 0 13px}
+.réflexion-bloc h4{margin:0 0 4px;font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--c)}
+.réflexion-bloc p{margin:0;font-size:14px;color:var(--texte-2)}
+.réflexion-avertissement{border-top:1px dashed rgba(255,255,255,.18);padding-top:11px;margin-top:2px;
+  font-size:12px;color:var(--texte-3);font-style:italic}
+.synthèse-ligne{display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-radius:16px;
+  background:var(--verre);border:1px solid var(--bord);margin:0 0 10px}
+.synthèse-ligne .scène-nom{font-size:12px;color:var(--texte-3)}
+.synthèse-ligne p{margin:0;font-size:14px;color:var(--texte)}
+
+/* ---------- Ma carte intérieure ---------- */
+.bloc-radar{padding:10px 6px 6px;margin:0 0 16px}
+.radar svg{display:block;width:100%;height:auto;max-width:440px;margin:0 auto}
+.radar-valeurs{transform-origin:50% 50%;transform-box:view-box;animation:pousser .8s var(--ease) .15s both}
+@keyframes pousser{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
+.radar-légende{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin:8px 0 0;font-size:12px;color:var(--texte-2)}
+.radar-légende i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.force-croissance{display:grid;gap:14px;margin:0 0 16px}
+@media (min-width:600px){.force-croissance{grid-template-columns:1fr 1fr}}
+.force-croissance .carte{padding:16px 18px}
+.force-croissance h3{margin:0 0 6px;font-family:var(--police-titres);font-size:14px;letter-spacing:.04em}
+.force-croissance .nom-dimension{font-weight:700;font-size:16px;display:block;margin-bottom:6px}
+.force-croissance p{margin:0;font-size:13.5px;color:var(--texte-2)}
+.force--hauteur{border-color:rgba(52,211,153,.5);box-shadow:0 10px 40px -18px var(--motivationnelle)}
+.croissance--hôte{border-color:rgba(251,191,36,.45);box-shadow:0 10px 40px -18px var(--comportementale)}
+.force--hauteur h3{color:var(--motivationnelle)}
+.croissance--hôte h3{color:var(--comportementale)}
+.cartes-scores{display:grid;gap:12px}
+@media (min-width:760px){.cartes-scores{grid-template-columns:1fr 1fr}}
+.score-carte{padding:16px 18px;border-color:color-mix(in srgb,var(--c) 24%,rgba(255,255,255,.14))}
+.score-entête{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}
+.score-entête h3{margin:0;font-size:14px;font-weight:600}
+.score-badge{flex:none;font-family:var(--police-titres);font-weight:700;font-size:14px;color:#0B1026;
+  background:var(--c);border-radius:999px;padding:4px 12px}
+.score-carte > p{margin:0 0 12px;font-size:13.5px;color:var(--texte-2)}
+.activité{border-top:1px dashed rgba(255,255,255,.16);padding-top:10px;font-size:13px;color:var(--texte)}
+.activité strong{display:block;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--c);margin-bottom:3px}
+
+/* ---------- Tableau alternative texte ---------- */
+.alternative{margin:6px 0 0}
+.alternative summary{cursor:pointer;font-size:13px;color:var(--texte-2);padding:10px 4px;border-radius:10px}
+.alternative summary:hover{color:#fff}
+.alternative table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+.alternative th,.alternative td{border:1px solid rgba(255,255,255,.14);padding:8px 10px;text-align:left}
+.alternative th{background:rgba(255,255,255,.06);font-weight:600}
+.alternative td:nth-child(2),.alternative th:nth-child(2){text-align:right}
+
+/* ---------- Miroir d'équipe ---------- */
+.interrupteur{display:flex;align-items:center;gap:12px;min-height:52px;padding:12px 16px;cursor:pointer;
+  background:var(--verre);border:1px solid var(--bord);border-radius:16px;font-size:14px;margin:0 0 18px}
+.interrupteur input{position:absolute;opacity:0;width:1px;height:1px}
+.interrupteur-piste{flex:none;width:46px;height:26px;border-radius:999px;background:rgba(255,255,255,.16);
+  border:1px solid var(--bord);position:relative;transition:var(--transition)}
+.interrupteur-piste::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;
+  background:#fff;transition:var(--transition)}
+.interrupteur input:checked + .interrupteur-piste{background:var(--sociale);border-color:var(--sociale)}
+.interrupteur input:checked + .interrupteur-piste::after{transform:translateX(20px)}
+.interrupteur input:focus-visible + .interrupteur-piste{outline:2px solid #EDEAFF;outline-offset:2px}
+.histo{display:grid;gap:14px;padding:16px 14px 8px}
+.histo-ligne{display:grid;grid-template-columns:minmax(92px,118px) 1fr;gap:10px;align-items:end}
+.histo-nom{font-size:12px;color:var(--texte-2);padding-bottom:14px}
+.histo-barres{display:flex;gap:6px;height:86px}
+.histo-colonne{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;min-width:0}
+.histo-nombre{font-size:10.5px;color:var(--texte-3);font-family:var(--police-titres);font-weight:600}
+.histo-barre{width:100%;max-width:30px;border-radius:6px 6px 3px 3px;background:var(--c);min-height:3px;
+  transition:height .7s var(--ease)}
+.histo-niveaux{display:flex;gap:6px;grid-column:2;padding-top:2px}
+.histo-niveaux span{flex:1;text-align:center;font-size:10.5px;color:var(--texte-3)}
+
+/* ---------- Dialogues (menu + confirmation) ---------- */
+dialog{background:rgba(17,16,46,.94);color:var(--texte);border:1px solid var(--bord);border-radius:22px;
+  padding:24px;width:min(360px,calc(100vw - 40px));font-family:var(--police-texte)}
+dialog::backdrop{background:rgba(5,7,20,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+dialog h2{margin:0 0 10px;font-family:var(--police-titres);font-size:17px}
+dialog p{margin:0 0 16px;font-size:13.5px;color:var(--texte-2)}
+dialog .zone-actions{margin-top:4px;justify-content:flex-end}
+dialog .btn{min-height:46px;padding:10px 18px;font-size:14px}
+dialog .note{font-size:11.5px;color:var(--texte-3);border-top:1px dashed rgba(255,255,255,.16);
+  padding-top:10px;margin:6px 0 0}
+dialog .btn--empilé{width:100%;justify-content:center;margin-bottom:8px}
+
+/* ---------- Pied de page ---------- */
+.pied{text-align:center;padding:26px 18px 42px;color:var(--texte-3);font-size:12.5px;max-width:640px;margin:0 auto}
+.pied .pied-note{margin:6px 0 0}
+
+/* ---------- Mouvement réduit : tout s'affiche sans animation ---------- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;
+    transition-duration:.01ms !important}
+}
+</style>
+<body>
+<!-- Lueurs d'ambiance (décor uniquement) -->
+<div class="lueurs" aria-hidden="true">
+  <div class="lueur lueur-1"></div>
+  <div class="lueur lueur-2"></div>
+  <div class="lueur lueur-3"></div>
+</div>
+
+<!-- En-tête : logo, barre de progression (5 étapes), menu -->
+<header class="haut">
+  <div class="haut-int">
+    <a class="logo" href="#section-accueil" id="lien-logo">INSIGHT<span class="logo-point" aria-hidden="true">.</span></a>
+    <nav aria-label="Étapes de l'expérience">
+      <ol class="etapes" id="etapes"></ol>
+    </nav>
+    <button type="button" class="bouton-menu" id="bouton-menu" aria-haspopup="dialog">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span>Menu</span>
+    </button>
+  </div>
+</header>
+
+<main id="principal" class="conteneur">
+  <!-- SECTION 1 · ACCUEIL -->
+  <section id="section-accueil" class="section accueil" aria-labelledby="titre-accueil">
+    <div class="accueil-scène" aria-hidden="true">
+      <div class="orbite" id="orbite"></div>
+      <h1 class="accueil-titre" id="titre-accueil">INSIGHT</h1>
+    </div>
+    <p class="accueil-sous-titre" id="accueil-sous-titre"></p>
+    <p class="accueil-texte" id="accueil-texte"></p>
+    <div class="accueil-bouton">
+      <button type="button" class="btn btn--primaire" id="bouton-commencer"></button>
+    </div>
+    <p class="accueil-confiance" id="accueil-confiance"></p>
+    <div class="accueil-aperçu" id="accueil-aperçu" aria-hidden="true"></div>
+  </section>
+
+  <!-- SECTION 2 · LES CINQ DIMENSIONS -->
+  <section id="section-dimensions" class="section" aria-labelledby="titre-dimensions">
+    <h2 class="titre-section" tabindex="-1" id="titre-dimensions"></h2>
+    <p class="sous-titre-section" id="intro-dimensions"></p>
+    <p class="compteur"><span id="compteur-libellé" aria-live="polite"></span>
+      <span class="compteur-barre" aria-hidden="true"><i id="compteur-remplissage"></i></span></p>
+    <div class="grille-dimensions" id="grille-dimensions"></div>
+    <div class="zone-actions">
+      <button type="button" class="btn btn--primaire" id="bouton-laboratoire" disabled></button>
+    </div>
+    <p class="astuce-curseur" id="aide-laboratoire" style="text-align:center"></p>
+  </section>
+
+  <!-- SECTION 3 · LABORATOIRE -->
+  <section id="section-laboratoire" class="section" aria-labelledby="titre-laboratoire">
+    <h2 class="titre-section" tabindex="-1" id="titre-laboratoire"></h2>
+    <p class="sous-titre-section" id="intro-laboratoire"></p>
+    <p class="bandeau bandeau--contexte" id="cadre-laboratoire"></p>
+    <div id="zone-laboratoire"></div>
+  </section>
+
+  <!-- SECTION 4 · MA CARTE INTÉRIEURE -->
+  <section id="section-carte" class="section" aria-labelledby="titre-carte">
+    <h2 class="titre-section" tabindex="-1" id="titre-carte"></h2>
+    <p class="sous-titre-section" id="sous-titre-carte"></p>
+    <div id="zone-carte"></div>
+  </section>
+
+  <!-- SECTION 5 · MIROIR D'ÉQUIPE (optionnel) -->
+  <section id="section-miroir" class="section" aria-labelledby="titre-miroir">
+    <h2 class="titre-section" tabindex="-1" id="titre-miroir"></h2>
+    <p class="sous-titre-section" id="optionnel-miroir"></p>
+    <p class="bandeau" id="bandeau-miroir"></p>
+    <div id="zone-miroir"></div>
+  </section>
+</main>
+
+<footer class="pied">
+  <p id="pied-texte" style="margin:0"></p>
+  <p class="pied-note" id="pied-note"></p>
+</footer>
+
+<!-- Dialogue : menu -->
+<dialog id="dialogue-menu" aria-labelledby="titre-dialogue-menu">
+  <h2 id="titre-dialogue-menu">Menu</h2>
+  <p>Étape en cours conservée dans ton navigateur uniquement.</p>
+  <button type="button" class="btn btn--primaire btn--empilé" id="menu-recommencer"></button>
+  <button type="button" class="btn btn--secondaire btn--empilé" id="menu-fermer">Fermer</button>
+  <p class="note" id="menu-note"></p>
+</dialog>
+
+<!-- Dialogue : confirmation de remise à zéro -->
+<dialog id="dialogue-recommencer" aria-labelledby="titre-dialogue-recommencer">
+  <h2 id="titre-dialogue-recommencer"></h2>
+  <p id="texte-dialogue-recommencer"></p>
+  <div class="zone-actions">
+    <button type="button" class="btn btn--discret" id="recommencer-annuler"></button>
+    <button type="button" class="btn btn--primaire" id="recommencer-confirmer"></button>
+  </div>
+</dialog>
+<script>
+'use strict';
+/* ============================================================================
+   INSIGHT — prototype de conscience de soi (mobile-first, sans backend)
+   ────────────────────────────────────────────────────────────────────────────
+   1. CONTENUS  : tous les textes de l'interface (modifier uniquement ici)
+   2. ÉTAT      : état global unique + sessionStorage (aucune donnée personnelle)
+   3. LOGIQUE   : navigation, accordéons, curseurs, laboratoire, carte, miroir
+   ========================================================================== */
+
+/* ============================================================================
+   1 · CONTENUS — fichier de données éditorial (un seul endroit à modifier)
+   ============================================================================ */
+const CONTENUS = {
+  meta: {
+    titre: "INSIGHT – Découvre ton potentiel intérieur"
+  },
+  navigation: {
+    etiquette: "Étapes de l'expérience",
+    etapes: [
+      { id: "accueil",     nom: "Accueil",        nomCourt: "Accueil" },
+      { id: "dimensions",  nom: "Dimensions",     nomCourt: "Dimensions" },
+      { id: "laboratoire", nom: "Laboratoire",    nomCourt: "Labo" },
+      { id: "carte",       nom: "Ma carte",       nomCourt: "Ma carte" },
+      { id: "miroir",      nom: "Miroir d'équipe", nomCourt: "Miroir" }
+    ],
+    etapeAVenir: "{nom} — étape à venir",
+    menu: {
+      titre: "Menu",
+      texte: "Ton parcours reste enregistré dans ce navigateur, jusqu'à ce que tu le recommences.",
+      recommencer: "Recommencer l'expérience",
+      fermer: "Fermer",
+      note: "Anonyme · Aucun compte · Aucune donnée personnelle collectée"
+    }
+  },
+  accueil: {
+    titre: "INSIGHT",
+    sousTitre: "Explore ton monde intérieur",
+    texte: "La conscience de soi, c'est la capacité à observer ce que tu penses, ressens et fais, et à comprendre l'effet que tu as sur les autres. Ceux qui se connaissent mieux décident mieux, communiquent mieux et travaillent mieux en équipe.",
+    bouton: "Commencer mon exploration",
+    confiance: "Anonyme. Aucun compte. Aucune donnée personnelle collectée. Environ 5 minutes."
+  },
+  dimensions: {
+    titre: "Les cinq dimensions",
+    intro: "Cinq facettes composent ta conscience de soi. Touche une carte pour l'ouvrir, puis fais glisser le curseur pour t'auto-évaluer. Il n'y a pas de bonne réponse : garde ce qui te semble juste aujourd'hui.",
+    compteur: "{n} / 5 dimensions explorées",
+    curseur: {
+      etiquette: "Niveau d'accord",
+      debut: "Pas du tout",
+      fin: "Tout à fait",
+      aFaire: "À évaluer",
+      faite: "Noté ✓",
+      astuce: "Glisse le curseur : ta réponse alimente ta carte intérieure."
+    },
+    cta: "Passer au laboratoire",
+    ctaAide: "Réponds aux 5 questions pour débloquer la suite.",
+    ctaAideFaite: "Toutes tes réponses sont notées. La suite t'attend.",
+    liste: [
+      {
+        id: "cognitive", nom: "Dimension cognitive", court: "Cognitive", couleur: "#38BDF8",
+        icone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5.76.76 1.23 1.52 1.41 2.5"/></svg>',
+        explication: "Comment tu penses : tes croyances, tes préjugés, ta façon d'analyser une situation et de prendre une décision.",
+        question: "Quand tu n'es pas d'accord avec quelqu'un, es-tu capable de reformuler son point de vue avant de défendre le tien ?",
+        activite: "Journal des hypothèses : note chaque soir une décision et les croyances qui l'ont guidée.",
+        interpretations: {
+          faible: "Ce point semble encore peu exploré : cerner tes croyances avant de décider pourrait t'offrir un levier intéressant.",
+          moyen: "Ta lucidité est en construction : tu analyses parfois vite, parfois en profondeur, selon le contexte.",
+          eleve: "Ta façon d'examiner tes propres idées avant d'agir semble solide : c'est un vrai atout pour décider."
+        }
+      },
+      {
+        id: "emotionnelle", nom: "Dimension émotionnelle", court: "Émotionnelle", couleur: "#F472B6",
+        icone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
+        explication: "Ce que tu ressens : reconnaître tes émotions, comprendre ce qui les déclenche et les réguler au lieu d'être dirigé par elles.",
+        question: "Sous pression, peux-tu nommer précisément l'émotion que tu ressens avant de réagir ?",
+        activite: "Pause de 3 respirations : nomme ton émotion à voix basse avant de répondre.",
+        interpretations: {
+          faible: "Nommer ce que tu ressens sous pression pourrait devenir un vrai pouvoir : une émotion identifiée pèse déjà moins lourd.",
+          moyen: "Tu sens généralement ce qui se passe en toi, même si tout n'a pas encore de nom précis.",
+          eleve: "Tu sembles savoir accueillir et nommer tes émotions : cette régulation calme influe positivement sur ton entourage."
+        }
+      },
+      {
+        id: "comportementale", nom: "Dimension comportementale", court: "Comportementale", couleur: "#FBBF24",
+        icone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+        explication: "Ce que tu fais réellement : tes habitudes, ta manière de réagir et l'écart entre ce que tu dis vouloir faire et ce que tu fais.",
+        question: "Tes actions du quotidien sont-elles alignées avec tes objectifs et tes engagements ?",
+        activite: "Règle des 2 minutes : applique immédiatement toute action utile qui prend moins de 2 minutes.",
+        interpretations: {
+          faible: "L'écart entre tes intentions et tes actions pourrait se réduire avec de petites routines choisies une par une.",
+          moyen: "Tes actes suivent tes objectifs la plupart du temps, avec quelques zones de flou à éclaircir.",
+          eleve: "Ton alignement entre ce que tu dis et ce que tu fais paraît solide : c'est la base de la confiance qu'on t'accorde."
+        }
+      },
+      {
+        id: "motivationnelle", nom: "Dimension motivationnelle et axiologique", court: "Motivationnelle", couleur: "#34D399",
+        icone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
+        explication: "Ce qui te fait avancer : tes valeurs, tes motivations profondes, ce qui donne du sens à ce que tu fais.",
+        question: "Peux-tu citer trois valeurs qui guident tes choix importants, et les reconnais-tu dans ta vie actuelle ?",
+        activite: "Boussole des valeurs : écris tes 3 valeurs clés et une action de cette semaine qui les honore.",
+        interpretations: {
+          faible: "Explorer ce qui te fait vraiment avancer pourrait clarifier beaucoup de choix : tes valeurs n'attendent que des mots.",
+          moyen: "Tu as des repères sur ce qui compte pour toi, même s'ils restent parfois implicites.",
+          eleve: "Tes motivations semblent claires pour toi : ce sens intérieur nourrit ta constance et ton énergie."
+        }
+      },
+      {
+        id: "sociale", nom: "Dimension sociale et relationnelle", court: "Sociale", couleur: "#A78BFA",
+        icone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+        explication: "Ce que les autres perçoivent : l'image que tu renvoies, ta manière d'écouter, de collaborer et de recevoir un feedback.",
+        question: "Sais-tu comment ton équipe te décrit réellement, et as-tu déjà demandé un retour honnête ?",
+        activite: "Mini-feedback : demande à un proche « Qu'est-ce que je fais bien en équipe et que pourrais-je améliorer ? »",
+        interpretations: {
+          faible: "Demander un retour honnête à ton entourage pourrait t'ouvrir une fenêtre précieuse sur l'image que tu renvoies.",
+          moyen: "Tu as quelques idées sur la façon dont les autres te perçoivent : à vérifier de temps en temps.",
+          eleve: "Tu sembles à l'écoute de l'effet que tu produis sur les autres : cette lucidité relationnelle facilite la collaboration."
+        }
+      }
+    ]
+  },
+  laboratoire: {
+    titre: "Laboratoire de conscience de soi",
+    intro: "Trois situations, trois réactions : observe ce qu'elles te disent de toi. Il n'y a aucun bon ou mauvais choix.",
+    cadre: "Vous êtes quatre dans un projet d'équipe. La remise est dans 2 heures.",
+    etiquetteScene: "Scène {n} sur 3",
+    reponse: "Ta réponse",
+    suivant: "Scène suivante",
+    voirSynthese: "Voir la synthèse",
+    reflexion: {
+      titre: "Réflexion personnalisée",
+      reveler: "Ce que ton choix pourrait révéler",
+      angleMort: "Un angle mort possible",
+      question: "Une question à te poser",
+      avertissement: "Ces pistes sont des invitations à réfléchir, pas un diagnostic psychologique."
+    },
+    synthese: {
+      titre: "Ce que tes choix suggèrent",
+      intro: "Trois éclairages sur ta façon d'agir sous pression :",
+      fermer: "Trois situations, trois nuances : ton profil se dessine en pistes, jamais en cases.",
+      bouton: "Voir ma carte intérieure"
+    },
+    scenes: [
+      {
+        nom: "Le désaccord",
+        texte: "Deux coéquipiers s'opposent sur la structure finale du projet. Le ton monte et le temps file. Que fais-tu ?",
+        options: [
+          { texte: "Je tranche vite pour avancer, le temps presse.",
+            dimension: "comportementale",
+            revele: "Ton choix pourrait révéler un vrai sens de l'efficacité : quand le temps presse, tu préfères avancer plutôt que de laisser la situation s'enliser. Cette capacité à trancher peut rassurer tout le groupe.",
+            angleMort: "Il arrive que certaines idées ne soient pas entendues, et leur absence se fait parfois sentir plus tard.",
+            question: "La prochaine fois que tu trancheras vite, qui n'aura pas pu exprimer son idée ?",
+            resume: "Un sens du résultat qui aide à avancer vite sous pression." },
+          { texte: "Je demande à chacun d'expliquer son idée en une minute, puis on décide ensemble.",
+            dimension: "sociale",
+            revele: "Ton choix pourrait révéler une facilité à créer du dialogue : tu fais de la place pour chaque voix avant de décider. Cette écoute renforce souvent la confiance dans l'équipe.",
+            angleMort: "Quand le temps est compté, ce moment d'écoute peut sembler long à ceux qui veulent avancer.",
+            question: "Comment pourrais-tu garder cette écoute tout en posant une limite de temps claire ?",
+            resume: "Une écoute qui installe la confiance dans le groupe." },
+          { texte: "Je m'efface et je fais ma partie sans prendre position.",
+            dimension: "emotionnelle",
+            revele: "Ton choix pourrait révéler une attention sincère à l'harmonie : tu préfères préserver le lien plutôt que d'ajouter de la tension. Beaucoup d'équipes ont besoin de cette stabilité.",
+            angleMort: "En t'effaçant, ton point de vue reste peut-être inconnu des autres, même s'il serait utile.",
+            question: "Quelle petite phrase pourrais-tu dire pour exister dans la discussion sans créer de conflit ?",
+            resume: "Une attention à l'harmonie qui apaise les tensions." },
+          { texte: "Je défends ma solution, je suis convaincu qu'elle est la meilleure.",
+            dimension: "cognitive",
+            revele: "Ton choix pourrait révéler une grande confiance dans ton analyse : tu oses porter une direction claire quand d'autres hésitent. Cette assurance peut structurer le groupe.",
+            angleMort: "Une conviction très ferme peut laisser passer un détail important repéré par quelqu'un d'autre.",
+            question: "Que changerait ton plan si tu considérais l'idée de l'autre comme une piste sérieuse ?",
+            resume: "Une conviction claire qui donne une direction." }
+        ]
+      },
+      {
+        nom: "La tension intérieure",
+        texte: "Un coéquipier critique ton travail devant tout le groupe. Quelle est ta première réaction ?",
+        options: [
+          { texte: "Je m'explique tout de suite pour montrer que mon choix était justifié.",
+            dimension: "comportementale",
+            revele: "Ta réaction pourrait révéler un attachement réel à la qualité de ton travail : quand on le questionne, tu as à cœur de donner ta version. Ce réflexe montre ton engagement.",
+            angleMort: "Se justifier tout de suite peut parfois fermer la conversation avant d'avoir tout entendu.",
+            question: "Que se passerait-il si tu laissais ta justification attendre trente secondes de plus ?",
+            resume: "Un attachement fort à la qualité de ton travail." },
+          { texte: "Je ne dis rien sur le moment, mais j'y repense longtemps après.",
+            dimension: "emotionnelle",
+            revele: "Ton choix pourrait révéler une sensibilité forte et le souhait de ne pas envenimer les choses sur le moment. Garder son calme devant le groupe demande beaucoup d'énergie.",
+            angleMort: "Les pensées qui tournent en boucle peuvent peser lourd, alors que la critique sort vite de l'esprit des autres.",
+            question: "À qui pourrais-tu en parler pour sortir plus vite de cette boucle ?",
+            resume: "Une sensibilité vive, gardée à l'abri du groupe." },
+          { texte: "Je demande calmement des précisions pour comprendre ce qui pose problème.",
+            dimension: "sociale",
+            revele: "Ton choix pourrait révéler une vraie ouverture : plutôt que de défendre ou de fuir, tu cherches à comprendre ce que l'autre a vu. C'est une base précieuse pour progresser.",
+            angleMort: "Demander des précisions expose parfois à entendre des choses inconfortables, et il faut un peu de recul pour les accueillir.",
+            question: "Comment réagis-tu quand la précision donnée ne te convainc pas ?",
+            resume: "Une ouverture sincère aux regards des autres." },
+          { texte: "Je plaisante légèrement pour désamorcer la tension.",
+            dimension: "emotionnelle",
+            revele: "Ton choix pourrait révéler une habileté à réguler l'ambiance : l'humour remet souvent de la légèreté dans un moment tendu. Ce talent protège le climat du groupe.",
+            angleMort: "Si la critique était fondée, elle risque de rester sans réponse derrière le sourire.",
+            question: "Comment pourrais-tu garder la légèreté tout en récupérant le fond de la critique ?",
+            resume: "Un talent pour ramener de la légèreté." }
+        ]
+      },
+      {
+        nom: "Le retour sur l'expérience",
+        texte: "Le projet est rendu. Comment tires-tu les leçons ?",
+        options: [
+          { texte: "Je cherche surtout ce qui s'est mal passé et qui aurait pu l'éviter.",
+            dimension: "cognitive",
+            revele: "Ton choix pourrait révéler un besoin de clarté : comprendre qui a fait quoi t'aide à donner du sens à ce qui s'est passé. Ce réflexe d'analyse peut éviter que les mêmes blocs se répètent.",
+            angleMort: "Chercher un responsable peut occulter le contexte, les contraintes et la part d'imprévu qui expliquent souvent beaucoup.",
+            question: "Si personne n'était coupable, qu'est-ce que tu regarderais autrement dans ce projet ?",
+            resume: "Un besoin de comprendre ce qui s'est passé." },
+          { texte: "Je passe en revue mes propres erreurs pour ne pas les refaire.",
+            dimension: "comportementale",
+            revele: "Ton choix pourrait révéler une belle exigence envers toi-même : tu transformes l'expérience en apprentissage concret. Les équipes tiennent à cette fiabilité qui s'améliore d'un projet à l'autre.",
+            angleMort: "Tout passer au filtre de l'autocritique peut devenir lourd, et certains échecs ne dépendaient pas de toi.",
+            question: "Parmi tes erreurs, laquelle dépendait vraiment de toi, et laquelle relevait du contexte ?",
+            resume: "Une exigence qui transforme l'essai en apprentissage." },
+          { texte: "Je demande à l'équipe un feedback sur notre collaboration.",
+            dimension: "sociale",
+            revele: "Ton choix pourrait révéler une maturité relationnelle : pour toi, une réussite collective se construit aussi sur des retours honnêtes. Peu de gens osent cette démarche.",
+            angleMort: "Les retours d'équipe reflètent des perceptions, pas des vérités absolues : à toi de les trier avec bienveillance.",
+            question: "Quelle question précise poserais-tu à l'équipe pour obtenir un retour vraiment utile ?",
+            resume: "Une audace rare : demander du feedback." },
+          { texte: "Je passe à autre chose, ce projet appartient au passé.",
+            dimension: "motivationnelle",
+            revele: "Ton choix pourrait révéler une énergie tournée vers la suite : tu préfères investir ta force dans le prochain projet plutôt que dans le passé. Cette capacité à rebondir est précieuse.",
+            angleMort: "Sans un temps de bilan, même court, certaines leçons utiles risquent de s'effacer avec le stress.",
+            question: "Quel serait, en trois minutes, le seul enseignement que tu voudrais garder de ce projet ?",
+            resume: "Une énergie tournée vers la suite." }
+        ]
+      }
+    ]
+  },
+  carte: {
+    titre: "Ta carte intérieure du moment",
+    sousTitre: "Basée uniquement sur ton auto-évaluation. Elle change avec le temps, et c'est normal.",
+    etiquetteRadar: "Radar de tes cinq dimensions. {detail}",
+    tableau: "Voir le tableau des scores",
+    colonneScore: "Ton score",
+    activite: "Activité proposée",
+    force: {
+      titre: "Ta force du moment",
+      texte: "Ton score le plus élevé se situe du côté de {dimension}. Appuie-toi sur cette facette : c'est souvent par elle que les autres s'élargissent."
+    },
+    croissance: {
+      titre: "Ton territoire de croissance",
+      texte: "Ta facette la plus discrète aujourd'hui est {dimension}. Ce n'est pas un défaut : c'est ta prochaine zone d'exploration."
+    },
+    boutonMiroir: "Voir le miroir d'équipe",
+    boutonRecommencer: "Recommencer"
+  },
+  miroir: {
+    titre: "Miroir d'équipe",
+    optionnel: "Optionnel : découvre la réflexion collective de la salle.",
+    bandeau: "Données illustratives, générées pour la démonstration.",
+    participants: "{n} participants anonymes",
+    seuil: "Les résultats collectifs s'afficheront dès que 5 personnes auront participé.",
+    radarTitre: "La salle en un coup d'œil",
+    legendeGroupe: "Moyenne de la salle",
+    legendeToi: "Ta carte",
+    etiquetteRadar: "Radar moyen du groupe. {detail}",
+    histTitre: "Répartition des réponses par dimension",
+    histLegende: "Nombre de réponses par niveau (de 1 à 5)",
+    comparer: "Comparer ma carte à celle du groupe",
+    confidentialite: "Aucun nom, aucune réponse individuelle : seules des moyennes par dimension sont affichées. Les résultats n'apparaissent qu'à partir de 5 participants.",
+    fin: "Un groupe qui se connaît mieux travaille mieux ensemble : les différences de profils sont une richesse, pas un problème."
+  },
+  dialogues: {
+    recommencer: {
+      titre: "Tout recommencer ?",
+      texte: "Ton exploration actuelle sera effacée : scores, scènes et carte reviendront à zéro. Cette action est immédiate.",
+      annuler: "Continuer mon exploration",
+      confirmer: "Tout effacer et recommencer"
+    }
+  },
+  pied: {
+    texte: "INSIGHT est un outil de réflexion pédagogique. Il ne remplace pas un avis professionnel.",
+    note: "Aucune donnée personnelle collectée · Aucun traceur · Tout reste dans ton navigateur"
+  }
+};
+/* ============================================================================
+   2 · ÉTAT GLOBAL UNIQUE — en mémoire + sessionStorage, jamais plus
+   ============================================================================ */
+const CLE_ETAT = 'insight-etat-v1';
+const ETAT_INITIAL = {
+  etapeCourante: 'accueil',
+  etapesVisitees: ['accueil'],       // navigation possible seulement vers le déjà visité
+  scoresDimensions: [3, 3, 3, 3, 3], // valeurs de 1 à 5
+  scoresDefinis: [false, false, false, false, false],
+  dimensionsExplorees: 0,
+  choixLaboratoire: [null, null, null],
+  sceneAffichee: 0,
+  laboratoireTermine: false,
+  scoresSoumis: false                // soumettreScores appelé une seule fois
+};
+let etat = lireEtat();
+
+function cloner(o){ return (typeof structuredClone === 'function') ? structuredClone(o) : JSON.parse(JSON.stringify(o)); }
+function lireEtat(){
+  try{
+    const brut = sessionStorage.getItem(CLE_ETAT);
+    if(!brut) return cloner(ETAT_INITIAL);
+    return Object.assign(cloner(ETAT_INITIAL), JSON.parse(brut));
+  }catch(e){ return cloner(ETAT_INITIAL); }
+}
+function enregistrerEtat(){
+  try{ sessionStorage.setItem(CLE_ETAT, JSON.stringify(etat)); }catch(e){/* navigation privée : on reste en mémoire */}
+}
+function reinitialiserEtat(){
+  try{ sessionStorage.removeItem(CLE_ETAT); }catch(e){}
+  etat = cloner(ETAT_INITIAL);
+}
+function formater(motif, vars){
+  return motif.replace(/\{(\w+)\}/g, (_, c) => (vars && vars[c] !== undefined) ? String(vars[c]) : '');
+}
+
+/* Constantes dérivées des contenus */
+const DIMENSIONS = CONTENUS.dimensions.liste;
+const DIM_PAR_ID = Object.fromEntries(DIMENSIONS.map(d => [d.id, d]));
+const IDX_PAR_ID = Object.fromEntries(DIMENSIONS.map((d, i) => [d.id, i]));
+const mouvementReduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let laboratoireBranche = false; // écouteurs posés une seule fois (reconstruction après remise à zéro)
+
+/* ============================================================================
+   3 · NAVIGATION : barre de progression à 5 étapes + affichage des sections
+   ============================================================================ */
+function construireNavigation(){
+  const ol = document.getElementById('etapes');
+  ol.innerHTML = CONTENUS.navigation.etapes.map((e, i) => `
+    <li><button type="button" class="etapes-bouton" data-etape="${e.id}" aria-label="${e.nom}">
+      <span class="etapes-pastille" aria-hidden="true">${i + 1}</span>
+      <span class="etapes-libelle" aria-hidden="true">${e.nomCourt}</span>
+    </button></li>`).join('');
+  ol.addEventListener('click', (ev) => {
+    const bouton = ev.target.closest('[data-etape]');
+    if(bouton) tenterEtape(bouton.dataset.etape);
+  });
+  mettreAJourNavigation();
+}
+
+function mettreAJourNavigation(){
+  document.querySelectorAll('.etapes-bouton').forEach((b) => {
+    const id = b.dataset.etape;
+    const visitee = etat.etapesVisitees.includes(id);
+    const courante = etat.etapeCourante === id;
+    b.disabled = !visitee;
+    if(courante){ b.setAttribute('aria-current', 'step'); } else { b.removeAttribute('aria-current'); }
+    const nom = CONTENUS.navigation.etapes.find(e => e.id === id).nom;
+    b.setAttribute('aria-label', visitee || courante ? nom : formater(CONTENUS.navigation.etapeAVenir, { nom }));
+    b.classList.toggle('etapes-bouton--faite', visitee && !courante);
+    b.querySelector('.etapes-pastille').textContent = (visitee && !courante) ? '✓' : String(CONTENUS.navigation.etapes.findIndex(e => e.id === id) + 1);
+  });
+}
+
+function tenterEtape(id){
+  if(etat.etapesVisitees.includes(id)) allerEtape(id, { focus: true });
+}
+function deverrouillerEtape(id){
+  if(!etat.etapesVisitees.includes(id)){
+    etat.etapesVisitees.push(id);
+    enregistrerEtat();
+    mettreAJourNavigation();
+  }
+}
+function allerEtape(id, options){
+  const opts = options || {};
+  etat.etapeCourante = id;
+  enregistrerEtat();
+  mettreAJourNavigation();
+  afficherSection(id, opts);
+}
+function afficherSection(id, options){
+  const opts = options || {};
+  document.querySelectorAll('.section').forEach((s) => {
+    s.classList.toggle('section--active', s.id === 'section-' + id);
+  });
+  if(id === 'carte') rendreCarte();
+  if(id === 'miroir') rendreMiroir();
+  window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  if(opts.focus){
+    const titre = document.getElementById('section-' + id).querySelector('.titre-section');
+    if(titre) titre.focus({ preventScroll: true });
+  }
+}
+
+/* ============================================================================
+   4 · SECTION ACCUEIL : titre en orbite, texte, bouton d'entrée
+   ============================================================================ */
+function construireAccueil(){
+  const a = CONTENUS.accueil;
+  document.getElementById('titre-accueil').textContent = a.titre;
+  document.getElementById('accueil-sous-titre').textContent = a.sousTitre;
+  document.getElementById('accueil-texte').textContent = a.texte;
+  document.getElementById('bouton-commencer').textContent = a.bouton;
+  document.getElementById('accueil-confiance').textContent = a.confiance;
+  // Cinq points lumineux en orbite (une couleur par dimension)
+  const orbite = document.getElementById('orbite');
+  orbite.innerHTML = DIMENSIONS.map((d, i) =>
+    `<span class="orbite-point" style="--a:${i * 72}deg;background:${d.couleur};box-shadow:0 0 14px ${d.couleur}"></span>`
+  ).join('');
+  // Aperçu discret des 5 couleurs sous la mention de confiance
+  document.getElementById('accueil-aperçu').innerHTML = DIMENSIONS.map((d) =>
+    `<span style="background:${d.couleur}" title="${d.court}"></span>`).join('');
+  document.getElementById('bouton-commencer').addEventListener('click', () => {
+    deverrouillerEtape('dimensions');
+    allerEtape('dimensions', { focus: true });
+  });
+  // Le logo ramène toujours à l'accueil (étape jamais verrouillée)
+  document.getElementById('lien-logo').addEventListener('click', (ev) => {
+    ev.preventDefault();
+    allerEtape('accueil', { focus: false });
+  });
+}
+
+/* ============================================================================
+   5 · SECTION DIMENSIONS : accordéons + curseurs d'auto-évaluation
+   ============================================================================ */
+function construireDimensions(){
+  const d = CONTENUS.dimensions;
+  document.getElementById('titre-dimensions').textContent = d.titre;
+  document.getElementById('intro-dimensions').textContent = d.intro;
+  document.getElementById('bouton-laboratoire').textContent = d.cta;
+  document.getElementById('aide-laboratoire').textContent = d.ctaAide;
+
+  const grille = document.getElementById('grille-dimensions');
+  grille.innerHTML = DIMENSIONS.map((dim, i) => `
+    <article class="carte carte-dimension" style="--c:${dim.couleur}" id="carte-dim-${i}">
+      <h3 class="carte-titre">
+        <button type="button" class="carte-declencheur" aria-expanded="false" aria-controls="contenu-dim-${i}">
+          <span class="carte-icone" aria-hidden="true">${dim.icone}</span>
+          <span class="carte-nom">${dim.nom}</span>
+          <span class="carte-état" data-role="état">${d.curseur.aFaire}</span>
+          <svg class="carte-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+      </h3>
+      <div class="carte-contenu" id="contenu-dim-${i}">
+        <div class="carte-contenu-int">
+          <div class="carte-corps">
+            <p class="carte-explication">${dim.explication}</p>
+            <p class="carte-question">${dim.question}</p>
+            <div class="bloc-curseur">
+              <div class="curseur-valeur"><span data-role="valeur">3 / 5</span></div>
+              <input type="range" class="curseur" min="1" max="5" step="1" value="${etat.scoresDimensions[i]}"
+                aria-label="${dim.nom} — ${d.curseur.etiquette}" data-dim="${i}"
+                aria-valuetext="${etat.scoresDimensions[i]} sur 5">
+              <div class="curseur-extrêmes"><span>${d.curseur.debut}</span><span>${d.curseur.fin}</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>`).join('');
+
+  // Accordéon : ouverture/fermeture animée (grid-template-rows 0fr → 1fr)
+  grille.querySelectorAll('.carte-declencheur').forEach((declencheur) => {
+    declencheur.addEventListener('click', () => {
+      const carte = declencheur.closest('.carte-dimension');
+      const ouverte = carte.classList.toggle('carte--ouverte');
+      declencheur.setAttribute('aria-expanded', String(ouverte));
+    });
+  });
+
+  // Curseur : chaque mouvement enregistre le score et compte la dimension explorée
+  grille.querySelectorAll('.curseur').forEach((curseur) => {
+    curseur.addEventListener('input', () => {
+      const i = Number(curseur.dataset.dim);
+      const valeur = Number(curseur.value);
+      etat.scoresDimensions[i] = valeur;
+      curseur.setAttribute('aria-valuetext', valeur + ' sur 5');
+      const affichage = curseur.closest('.bloc-curseur').querySelector('[data-role="valeur"]');
+      affichage.textContent = valeur + ' / 5';
+      if(!etat.scoresDefinis[i]){
+        etat.scoresDefinis[i] = true;
+        etat.dimensionsExplorees = etat.scoresDefinis.filter(Boolean).length;
+        marquerCarteNotee(i);
+        mettreAJourCompteur();
+        enregistrerEtat();
+        if(etat.dimensionsExplorees === 5 && !etat.scoresSoumis) soumettreScores(etat.scoresDimensions);
+      } else {
+        enregistrerEtat();
+      }
+    });
+  });
+
+  const boutonLabo = document.getElementById('bouton-laboratoire');
+  if(!boutonLabo.dataset.branche){ // écouteur posé une seule fois
+    boutonLabo.dataset.branche = '1';
+    boutonLabo.addEventListener('click', () => {
+      deverrouillerEtape('laboratoire');
+      allerEtape('laboratoire', { focus: true });
+    });
+  }
+  restaurerDimensions();
+}
+
+function marquerCarteNotee(i){
+  const carte = document.getElementById('carte-dim-' + i);
+  carte.classList.add('carte-dimension--notee');
+  carte.querySelector('[data-role="état"]').textContent = CONTENUS.dimensions.curseur.faite;
+}
+function mettreAJourCompteur(){
+  const n = etat.dimensionsExplorees;
+  document.getElementById('compteur-libellé').textContent = formater(CONTENUS.dimensions.compteur, { n });
+  document.getElementById('compteur-remplissage').style.width = (n / 5 * 100) + '%';
+  const bouton = document.getElementById('bouton-laboratoire');
+  bouton.disabled = n !== 5;
+  document.getElementById('aide-laboratoire').textContent = n === 5
+    ? CONTENUS.dimensions.ctaAideFaite
+    : CONTENUS.dimensions.ctaAide;
+}
+function restaurerDimensions(){
+  etat.scoresDefinis.forEach((faite, i) => {
+    if(!faite) return;
+    const curseur = document.querySelector(`.curseur[data-dim="${i}"]`);
+    curseur.value = etat.scoresDimensions[i];
+    curseur.setAttribute('aria-valuetext', etat.scoresDimensions[i] + ' sur 5');
+    curseur.closest('.bloc-curseur').querySelector('[data-role="valeur"]').textContent = etat.scoresDimensions[i] + ' / 5';
+    marquerCarteNotee(i);
+  });
+  mettreAJourCompteur();
+}
+/* ============================================================================
+   6 · SECTION LABORATOIRE : 3 scènes narratives + réflexions personnalisées
+   ============================================================================ */
+function construireLaboratoire(){
+  const l = CONTENUS.laboratoire;
+  document.getElementById('titre-laboratoire').textContent = l.titre;
+  document.getElementById('intro-laboratoire').textContent = l.intro;
+  document.getElementById('cadre-laboratoire').textContent = l.cadre;
+  // Délégation d'événements : un seul écouteur pour toutes les scènes (posé une seule fois,
+  // même si la section est reconstruite après une remise à zéro)
+  const zone = document.getElementById('zone-laboratoire');
+  if(!laboratoireBranche){
+    zone.addEventListener('click', (ev) => {
+      const option = ev.target.closest('[data-option]');
+      if(option && !option.disabled){
+        repondreScene(Number(option.dataset.scene), Number(option.dataset.option));
+        return;
+      }
+      const action = ev.target.closest('[data-action]');
+      if(action){
+        if(action.dataset.action === 'scene-suivante'){
+          etat.sceneAffichee = Math.min(etat.sceneAffichee + 1, 2);
+          enregistrerEtat();
+          rendreLaboratoire();
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        } else if(action.dataset.action === 'vers-synthese'){
+          etat.laboratoireTermine = true;
+          enregistrerEtat();
+          rendreLaboratoire();
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        } else if(action.dataset.action === 'vers-carte'){
+          deverrouillerEtape('carte');
+          allerEtape('carte', { focus: true });
+        }
+      }
+    });
+    laboratoireBranche = true;
+  }
+  rendreLaboratoire();
+}
+
+function rendreLaboratoire(){
+  const zone = document.getElementById('zone-laboratoire');
+  if(etat.laboratoireTermine){
+    zone.innerHTML = vueSynthese();
+    return;
+  }
+  const i = etat.sceneAffichee;
+  const scene = CONTENUS.laboratoire.scenes[i];
+  const repondue = etat.choixLaboratoire[i] !== null;
+  const points = [0, 1, 2].map((p) =>
+    `<i class="${p < i ? 'faite' : (p === i ? 'active' : '')}"></i>`).join('');
+  const options = scene.options.map((opt, j) => {
+    const dim = DIM_PAR_ID[opt.dimension];
+    const choisie = repondue && etat.choixLaboratoire[i] === j;
+    return `<li><button type="button" class="option${choisie ? ' option--choisie' : ''}" style="--c:${dim.couleur}"
+      data-scene="${i}" data-option="${j}" ${repondue ? 'disabled' : ''}
+      ${choisie ? 'aria-pressed="true"' : ''}>
+      <span class="option-lettre" aria-hidden="true">${String.fromCharCode(65 + j)}</span>
+      <span>${opt.texte}
+        ${choisie ? `<span class="option-réponse">${CONTENUS.laboratoire.reponse} ✓</span>` : ''}</span>
+    </button></li>`;
+  }).join('');
+
+  zone.innerHTML = `
+    <div class="entête-scène">
+      <span class="pastille-scène">${formater(CONTENUS.laboratoire.etiquetteScene, { n: i + 1 })}</span>
+      <span class="points-scène" aria-hidden="true">${points}</span>
+    </div>
+    <article class="scène">
+      <h3 class="scène-titre">Scène ${i + 1} — ${scene.nom}</h3>
+      <p class="scène-texte">${scene.texte}</p>
+      <ul class="options">${options}</ul>
+      ${repondue ? carteReflexion(scene.options[etat.choixLaboratoire[i]]) : ''}
+    </article>`;
+
+  if(repondue){
+    // Le focus va sur la réflexion : les lecteurs d'écran l'annoncent directement
+    const reflexion = zone.querySelector('.réflexion');
+    if(reflexion) reflexion.setAttribute('tabindex', '-1');
+    const bouton = zone.querySelector('[data-action]');
+    if(bouton) bouton.focus({ preventScroll: true });
+  }
+}
+
+function repondreScene(i, choix){
+  etat.choixLaboratoire[i] = choix;
+  enregistrerEtat();
+  rendreLaboratoire();
+  const reflexion = document.querySelector('#zone-laboratoire .réflexion');
+  if(reflexion) reflexion.scrollIntoView({ behavior: mouvementReduit ? 'auto' : 'smooth', block: 'center' });
+}
+
+/* Carte « Réflexion personnalisée » : révèle, angle mort, question — jamais de diagnostic */
+function carteReflexion(option){
+  const dim = DIM_PAR_ID[option.dimension];
+  const r = CONTENUS.laboratoire.reflexion;
+  const dernier = etat.sceneAffichee === 2 && etat.choixLaboratoire[2] !== null;
+  const action = dernier
+    ? `<button type="button" class="btn btn--primaire" data-action="vers-synthese">${CONTENUS.laboratoire.voirSynthese}</button>`
+    : `<button type="button" class="btn btn--primaire" data-action="scene-suivante">${CONTENUS.laboratoire.suivant}</button>`;
+  return `
+    <aside class="carte réflexion" style="--c:${dim.couleur}" aria-label="Réflexion personnalisée">
+      <div class="réflexion-entête">
+        <h4 class="réflexion-titre">${r.titre}</h4>
+        <span class="pastille-dimension">${dim.court}</span>
+      </div>
+      <div class="réflexion-bloc">
+        <h4>${r.reveler}</h4><p>${option.revele}</p>
+      </div>
+      <div class="réflexion-bloc">
+        <h4>${r.angleMort}</h4><p>${option.angleMort}</p>
+      </div>
+      <div class="réflexion-bloc">
+        <h4>${r.question}</h4><p>${option.question}</p>
+      </div>
+      <p class="réflexion-avertissement">${r.avertissement}</p>
+      <div class="zone-actions">${action}</div>
+    </aside>`;
+}
+
+function vueSynthese(){
+  const s = CONTENUS.laboratoire.synthese;
+  const lignes = CONTENUS.laboratoire.scenes.map((scene, i) => {
+    const option = scene.options[etat.choixLaboratoire[i]];
+    const dim = DIM_PAR_ID[option.dimension];
+    return `<div class="synthèse-ligne">
+      <span class="scène-nom">Scène ${i + 1} — ${scene.nom}</span>
+      <span class="pastille-dimension" style="--c:${dim.couleur}">${dim.court}</span>
+      <p>${option.resume}</p>
+    </div>`;
+  }).join('');
+  return `
+    <h3 class="scène-titre">${s.titre}</h3>
+    <p class="scène-texte">${s.intro}</p>
+    ${lignes}
+    <p class="scène-texte" style="margin-top:16px">${s.fermer}</p>
+    <div class="zone-actions">
+      <button type="button" class="btn btn--primaire" data-action="vers-carte">${s.bouton}</button>
+    </div>`;
+}
+/* ============================================================================
+   7 · RADAR SVG À 5 AXES — animé, un axe = une couleur, alternative texte
+   ============================================================================ */
+function creerRadar(options){
+  const { scores, scoresCompare, ariaLabel, id } = options;
+  const CX = 180, CY = 155, R = 100, LARGEUR = 360, HAUTEUR = 310;
+  const point = (i, n) => {
+    const angle = (-90 + i * 72) * Math.PI / 180;
+    const r = (n / 5) * R;
+    return (CX + r * Math.cos(angle)).toFixed(1) + ',' + (CY + r * Math.sin(angle)).toFixed(1);
+  };
+  // Grille : 5 pentagones concentriques (niveaux 1 à 5)
+  let grille = '';
+  for(let k = 1; k <= 5; k++){
+    const sommets = [0, 1, 2, 3, 4].map((i) => point(i, k)).join(' ');
+    grille += `<polygon points="${sommets}" fill="none" stroke="rgba(255,255,255,${k === 5 ? .22 : .1})" stroke-width="1"/>`;
+  }
+  // Axes colorés + étiquettes (les plus longues restent dans la boîte SVG)
+  const ancres = ['middle', 'start', 'start', 'end', 'end'];
+  const axesEtLabels = DIMENSIONS.map((d, i) => {
+    const angle = (-90 + i * 72) * Math.PI / 180;
+    const x = CX + (R + 12) * Math.cos(angle);
+    const y = CY + (R + 12) * Math.sin(angle);
+    return `<line x1="${CX}" y1="${CY}" x2="${point(i, 5).split(',')[0]}" y2="${point(i, 5).split(',')[1]}"
+        stroke="${d.couleur}" stroke-opacity=".45" stroke-width="1.5"/>
+      <text x="${x.toFixed(1)}" y="${y.toFixed(1)}" fill="${d.couleur}" font-size="10.5" font-weight="600"
+        font-family="Space Grotesk, Inter, sans-serif" text-anchor="${ancres[i]}" dominant-baseline="middle">${d.court}</text>`;
+  }).join('');
+  // Polygones de valeurs (groupe en dessous si comparaison)
+  const groupe = scoresCompare
+    ? `<g class="radar-valeurs">
+        <polygon points="${scoresCompare.map((n, i) => point(i, n)).join(' ')}"
+          fill="rgba(167,139,250,.16)" stroke="#A78BFA" stroke-width="2" stroke-dasharray="6 5" stroke-linejoin="round"/>
+        ${scoresCompare.map((n, i) => {
+          const [x, y] = point(i, n).split(',');
+          return `<circle cx="${x}" cy="${y}" r="3.5" fill="#A78BFA"/>`;
+        }).join('')}
+        <polygon points="${scores.map((n, i) => point(i, n)).join(' ')}"
+          fill="rgba(255,255,255,.10)" stroke="rgba(255,255,255,.85)" stroke-width="2.2" stroke-linejoin="round"/>
+        ${scores.map((n, i) => {
+          const [x, y] = point(i, n).split(',');
+          return `<circle cx="${x}" cy="${y}" r="4.5" fill="${DIMENSIONS[i].couleur}" stroke="rgba(255,255,255,.9)" stroke-width="1.5"/>`;
+        }).join('')}
+      </g>`
+    : `<g class="radar-valeurs">
+        <polygon points="${scores.map((n, i) => point(i, n)).join(' ')}"
+          fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.8)" stroke-width="2.2" stroke-linejoin="round"/>
+        ${scores.map((n, i) => {
+          const [x, y] = point(i, n).split(',');
+          return `<circle cx="${x}" cy="${y}" r="4.5" fill="${DIMENSIONS[i].couleur}" stroke="rgba(255,255,255,.9)" stroke-width="1.5"/>`;
+        }).join('')}
+      </g>`;
+  return `
+    <svg viewBox="0 0 ${LARGEUR} ${HAUTEUR}" role="img" aria-label="${ariaLabel}" id="${id}">
+      ${grille}${axesEtLabels}${groupe}
+    </svg>`;
+}
+function niveauDe(score){ return score <= 2 ? 'faible' : (score === 3 ? 'moyen' : 'eleve'); }
+function detailScores(scores){
+  return DIMENSIONS.map((d, i) => `${d.court} ${scores[i]} sur 5`).join(', ');
+}
+
+/* ============================================================================
+   8 · SECTION MA CARTE INTÉRIEURE : radar + cartes par dimension + force/croissance
+   ============================================================================ */
+function construireCarte(){
+  // Statique : titres seulement (le contenu se recalcule à chaque arrivée)
+  document.getElementById('titre-carte').textContent = CONTENUS.carte.titre;
+  document.getElementById('sous-titre-carte').textContent = CONTENUS.carte.sousTitre;
+}
+
+function rendreCarte(){
+  const c = CONTENUS.carte;
+  const scores = etat.scoresDimensions;
+  const zone = document.getElementById('zone-carte');
+
+  const tableau = `
+    <details class="alternative">
+      <summary>${c.tableau}</summary>
+      <table>
+        <caption class="sr-only">Scores d'auto-évaluation par dimension</caption>
+        <thead><tr><th scope="col">Dimension</th><th scope="col">${c.colonneScore}</th></tr></thead>
+        <tbody>${DIMENSIONS.map((d, i) => `<tr><td>${d.nom}</td><td>${scores[i]} / 5</td></tr>`).join('')}</tbody>
+      </table>
+    </details>`;
+
+  const radar = `
+    <figure class="carte bloc-radar" style="margin-inline:0">
+      <div class="radar">
+        ${creerRadar({ scores, ariaLabel: formater(c.etiquetteRadar, { detail: detailScores(scores) }), id: 'radar-carte' })}
+      </div>
+      ${tableau}
+    </figure>`;
+
+  // Force du moment (maximum) et territoire de croissance (minimum)
+  const iForce = scores.indexOf(Math.max(...scores));
+  const iCroissance = scores.indexOf(Math.min(...scores));
+  const resume = `
+    <div class="force-croissance">
+      <div class="carte force--hauteur">
+        <h3>${c.force.titre}</h3>
+        <span class="nom-dimension" style="color:${DIMENSIONS[iForce].couleur}">${DIMENSIONS[iForce].nom}</span>
+        <p>${formater(c.force.texte, { dimension: DIMENSIONS[iForce].court })}</p>
+      </div>
+      <div class="carte croissance--hôte">
+        <h3>${c.croissance.titre}</h3>
+        <span class="nom-dimension" style="color:${DIMENSIONS[iCroissance].couleur}">${DIMENSIONS[iCroissance].nom}</span>
+        <p>${formater(c.croissance.texte, { dimension: DIMENSIONS[iCroissance].court })}</p>
+      </div>
+    </div>`;
+
+  const cartesScores = `
+    <div class="cartes-scores">
+      ${DIMENSIONS.map((d, i) => `
+        <article class="carte score-carte" style="--c:${d.couleur}">
+          <div class="score-entête"><h3>${d.nom}</h3><span class="score-badge">${scores[i]} / 5</span></div>
+          <p>${d.interpretations[niveauDe(scores[i])]}</p>
+          <div class="activité"><strong>${c.activite}</strong>${d.activite}</div>
+        </article>`).join('')}
+    </div>`;
+
+  zone.innerHTML = radar + resume + cartesScores + `
+    <div class="zone-actions">
+      <button type="button" class="btn btn--primaire" id="carte-vers-miroir">${c.boutonMiroir}</button>
+      <button type="button" class="btn btn--secondaire" id="carte-recommencer">${c.boutonRecommencer}</button>
+    </div>`;
+
+  document.getElementById('carte-vers-miroir').addEventListener('click', () => {
+    deverrouillerEtape('miroir');
+    allerEtape('miroir', { focus: true });
+  });
+  document.getElementById('carte-recommencer').addEventListener('click', () => ouvrirDialogueRecommencer());
+}
+
+/* ============================================================================
+   9 · AGRÉGATION ANONYME — point d'intégration futur, volontairement isolé
+   ----------------------------------------------------------------------------
+   Une seule fonction, un seul appel possible : 5 nombres (1 à 5).
+   Aucun identifiant, aucune adresse IP stockée, aucune donnée personnelle.
+   Aujourd'hui (prototype) : stockage local en mémoire uniquement.
+   Plus tard : remplacer le corps par un envoi réseau anonyme, ex. :
+     fetch('/api/agregat', { method:'POST', body: JSON.stringify({ scores: cinqScores }) })
+   ========================================================================== */
+const reponsesAnonymesLocales = []; // simple fileur local pour le prototype
+function soumettreScores(cinqScores){
+  if(!Array.isArray(cinqScores) || cinqScores.length !== 5) return false;
+  const valides = cinqScores.every((n) => Number.isInteger(n) && n >= 1 && n <= 5);
+  if(!valides) return false;
+  reponsesAnonymesLocales.push(cinqScores.slice()); // 5 nombres, rien d'autre
+  etat.scoresSoumis = true;
+  enregistrerEtat();
+  return true;
+}
+/* ============================================================================
+   10 · SECTION MIROIR D'ÉQUIPE — données illustratives générées localement
+   ============================================================================ */
+const NB_PARTICIPANTS_ILLUSTRATIFS = 28;
+const SEUIL_AFFICHAGE_GROUPE = 5; // règle de confidentialité : afficher à partir de 5
+
+/* Générateur pseudo-aléatoire déterministe (même démonstration à chaque visite) */
+function genererDonneesFictives(nb, graine){
+  let g = graine;
+  const alea = () => { g = (g * 1664525 + 1013904223) >>> 0; return g / 4294967296; };
+  const bases = [3.4, 3.0, 3.5, 3.1, 3.3]; // tendance douce par dimension
+  const participants = [];
+  for(let p = 0; p < nb; p++){
+    participants.push(bases.map((b) => {
+      const ecart = (alea() + alea() + alea() - 1.5) * 1.5; // dispersion en cloche
+      return Math.max(1, Math.min(5, Math.round(b + ecart)));
+    }));
+  }
+  return participants;
+}
+function agreguer(participants){
+  const moyennes = [0, 1, 2, 3, 4].map((i) =>
+    Math.round(participants.reduce((s, p) => s + p[i], 0) / participants.length * 10) / 10);
+  const effectifs = DIMENSIONS.map((_, i) => {
+    const col = participants.map((p) => p[i]);
+    return [1, 2, 3, 4, 5].map((n) => col.filter((v) => v === n).length);
+  });
+  return { moyennes, effectifs };
+}
+
+function construireMiroir(){
+  const m = CONTENUS.miroir;
+  document.getElementById('titre-miroir').textContent = m.titre;
+  document.getElementById('optionnel-miroir').textContent = m.optionnel;
+  document.getElementById('bandeau-miroir').textContent = '⚠ ' + m.bandeau;
+}
+
+function rendreMiroir(){
+  const m = CONTENUS.miroir;
+  const zone = document.getElementById('zone-miroir');
+  const participants = genererDonneesFictives(NB_PARTICIPANTS_ILLUSTRATIFS, 20261203);
+  const donnees = agreguer(participants);
+
+  // Règle de confidentialité : résultats agrégés seulement à partir de 5 participants
+  if(participants.length < SEUIL_AFFICHAGE_GROUPE){
+    zone.innerHTML = `<p class="bandeau">${m.seuil}</p><p>${m.confidentialite}</p>`;
+    return;
+  }
+
+  const interrupteur = `
+    <label class="interrupteur">
+      <input type="checkbox" id="basculer-comparer">
+      <span class="interrupteur-piste" aria-hidden="true"></span>
+      <span>${m.comparer}</span>
+    </label>`;
+
+  const radarGroupe = `
+    <figure class="carte bloc-radar" style="margin-inline:0">
+      <h3 style="text-align:center;margin:10px 0 2px;font-family:var(--police-titres);font-size:15px">${m.radarTitre}</h3>
+      <p style="text-align:center;margin:0 0 6px;font-size:12.5px;color:var(--texte-3)">${formater(m.participants, { n: participants.length })}</p>
+      <div class="radar" id="conteneur-radar-miroir">
+        ${creerRadar({
+          scores: donnees.moyennes,
+          ariaLabel: formater(m.etiquetteRadar, { detail: DIMENSIONS.map((d, i) => `${d.court} ${donnees.moyennes[i]}`).join(', ') }),
+          id: 'radar-miroir'
+        })}
+      </div>
+      <figcaption class="radar-légende" id="legende-miroir" hidden>
+        <span><i style="background:#A78BFA"></i>${m.legendeGroupe}</span>
+        <span><i style="background:rgba(255,255,255,.85)"></i>${m.legendeToi}</span>
+      </figcaption>
+      <details class="alternative">
+        <summary>Voir le tableau des moyennes</summary>
+        <table>
+          <thead><tr><th scope="col">Dimension</th><th scope="col">Moyenne</th></tr></thead>
+          <tbody>${DIMENSIONS.map((d, i) => `<tr><td>${d.nom}</td><td>${donnees.moyennes[i]} / 5</td></tr>`).join('')}</tbody>
+        </table>
+      </details>
+    </figure>`;
+
+  // Histogramme : pour chaque dimension, 5 barres (niveaux 1 à 5)
+  const maxEffectif = Math.max(...donnees.effectifs.flat());
+  const histo = `
+    <figure class="carte" style="margin:16px 0 0;padding:16px 14px 10px">
+      <h3 style="text-align:center;margin:0 0 2px;font-family:var(--police-titres);font-size:15px">${m.histTitre}</h3>
+      <p style="text-align:center;margin:0 0 8px;font-size:12.5px;color:var(--texte-3)">${m.histLegende}</p>
+      <div class="histo" aria-hidden="true">
+        ${DIMENSIONS.map((d, i) => `
+          <div class="histo-ligne">
+            <span class="histo-nom" style="color:${d.couleur}">${d.court}</span>
+            <div class="histo-barres">
+              ${[0, 1, 2, 3, 4].map((n) => `
+                <div class="histo-colonne">
+                  <span class="histo-nombre">${donnees.effectifs[i][n]}</span>
+                  <div class="histo-barre" style="--c:${d.couleur};height:${Math.max(4, Math.round(donnees.effectifs[i][n] / maxEffectif * 100))}%"></div>
+                </div>`).join('')}
+            </div>
+          </div>`).join('')}
+        <div class="histo-niveaux"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+      </div>
+      <details class="alternative">
+        <summary>Voir le tableau des répartitions</summary>
+        <table>
+          <thead><tr><th scope="col">Dimension</th><th scope="col">Niveau 1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th></tr></thead>
+          <tbody>${DIMENSIONS.map((d, i) => `<tr><td>${d.nom}</td>${donnees.effectifs[i].map((e) => `<td>${e}</td>`).join('')}</tr>`).join('')}</tbody>
+        </table>
+      </details>
+      <figcaption class="sr-only">Alternative : le tableau ci-dessus donne les nombres de réponses par niveau.</figcaption>
+    </figure>`;
+
+  zone.innerHTML = interrupteur + radarGroupe + histo + `
+    <p class="bandeau" style="margin-top:16px">${m.confidentialite}</p>
+    <p style="text-align:center;font-size:14.5px;color:var(--texte);margin:18px 0 0">${m.fin}</p>`;
+
+  // Option « Comparer ma carte à celle du groupe » : superposition locale, sans envoi
+  const bascule = document.getElementById('basculer-comparer');
+  bascule.addEventListener('change', () => {
+    const svg = creerRadar({
+      scores: bascule.checked ? etat.scoresDimensions : donnees.moyennes,
+      scoresCompare: bascule.checked ? donnees.moyennes : null,
+      ariaLabel: bascule.checked
+        ? formater(m.etiquetteRadar, { detail: detailScores(etat.scoresDimensions) }) + '. Comparées à la moyenne du groupe : ' + DIMENSIONS.map((d, i) => `${d.court} ${donnees.moyennes[i]}`).join(', ')
+        : formater(m.etiquetteRadar, { detail: DIMENSIONS.map((d, i) => `${d.court} ${donnees.moyennes[i]}`).join(', ') }),
+      id: 'radar-miroir'
+    });
+    document.getElementById('conteneur-radar-miroir').innerHTML = svg;
+    document.getElementById('legende-miroir').hidden = !bascule.checked;
+  });
+}
+/* ============================================================================
+   11 · DIALOGUES : menu toujours accessible + confirmation de remise à zéro
+   ============================================================================ */
+function brancherDialogues(){
+  const nav = CONTENUS.navigation.menu;
+  const conf = CONTENUS.dialogues.recommencer;
+  const menu = document.getElementById('dialogue-menu');
+  const confirmation = document.getElementById('dialogue-recommencer');
+
+  document.getElementById('bouton-menu').textContent = '';
+  document.getElementById('bouton-menu').insertAdjacentHTML('beforeend',
+    '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span>');
+  document.getElementById('menu-recommencer').textContent = nav.recommencer;
+  document.getElementById('menu-fermer').textContent = nav.fermer;
+  document.getElementById('menu-note').textContent = nav.note;
+  document.getElementById('titre-dialogue-recommencer').textContent = conf.titre;
+  document.getElementById('texte-dialogue-recommencer').textContent = conf.texte;
+  document.getElementById('recommencer-annuler').textContent = conf.annuler;
+  document.getElementById('recommencer-confirmer').textContent = conf.confirmer;
+
+  document.getElementById('bouton-menu').addEventListener('click', () => menu.showModal());
+  document.getElementById('menu-fermer').addEventListener('click', () => menu.close());
+  document.getElementById('menu-recommencer').addEventListener('click', () => {
+    menu.close();
+    ouvrirDialogueRecommencer();
+  });
+  document.getElementById('recommencer-annuler').addEventListener('click', () => confirmation.close());
+  document.getElementById('recommencer-confirmer').addEventListener('click', () => {
+    confirmation.close();
+    reinitialiserEtat();
+    reconstruireTout();
+    afficherSection('accueil');
+  });
+}
+
+function ouvrirDialogueRecommencer(){
+  document.getElementById('dialogue-recommencer').showModal();
+}
+
+/* Remise à zéro : reconstruire l'interface à partir de l'état initial */
+function reconstruireTout(){
+  construireDimensions();
+  construireLaboratoire();
+  mettreAJourNavigation();
+}
+
+/* ============================================================================
+   12 · INITIALISATION
+   ============================================================================ */
+function init(){
+  document.title = CONTENUS.meta.titre;
+  document.getElementById('pied-texte').textContent = CONTENUS.pied.texte;
+  document.getElementById('pied-note').textContent = CONTENUS.pied.note;
+  construireNavigation();
+  construireAccueil();
+  construireDimensions();
+  construireLaboratoire();
+  construireCarte();
+  construireMiroir();
+  brancherDialogues();
+  afficherSection(etat.etapeCourante);
+  // Reprise de session : si l'utilisateur avait déjà tout exploré, proposer la suite
+  if(etat.etapeCourante === 'dimensions' && etat.dimensionsExplorees === 5 && !etat.laboratoireTermine){
+    document.getElementById('bouton-laboratoire').focus({ preventScroll: true });
+  }
+}
+init();
+</script>
+</body>
+</html>
